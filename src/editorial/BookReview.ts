@@ -3,7 +3,7 @@ import {
   EDITORIAL_PASS_LABELS,
   EDITORIAL_PASS_OPTIONS,
   EditorialPassKey,
-  isEditorialPassKey
+  parseEditorialPassKey
 } from "./EditorialPass";
 
 export const BOOK_REVIEW_STATUS_OPTIONS = [
@@ -129,7 +129,7 @@ export function isBookFrontmatter(
 }
 
 export function getBookReviewMode(page: PageEditorialNotes): EditorialPassKey | null {
-  return isEditorialPassKey(page.bookReviewMode) ? page.bookReviewMode : null;
+  return parseEditorialPassKey(page.bookReviewMode);
 }
 
 export function setBookReviewMode(

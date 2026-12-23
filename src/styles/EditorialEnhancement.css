@@ -624,3 +624,12 @@
   background: var(--text-highlight-bg) !important;
   outline: 1px solid var(--interactive-accent);
 }
+
+.mwc-editorial-pass-guidance {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

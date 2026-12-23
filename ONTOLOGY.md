@@ -44,7 +44,7 @@ The selected text that an annotation refers to.
 
 ### Editorial Pass
 
-A focused stage of review, such as Draft, Structure, Character, Dialogue, Canon, Style or Proof.
+A focused stage of review, such as Draft, Characters, Senses, Supporting, Review and Proof.
 
 ### Checklist
 
