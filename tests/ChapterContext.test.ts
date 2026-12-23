@@ -41,7 +41,7 @@ test("resolves existing aliases without replacing their spelling", () => {
     "Point Of View": "[[Tobias]]",
     StoryDate: "2032-04-01",
     Status: "revision",
-    "Current Pass": "continuity"
+    "Current Pass": "supporting"
   };
 
   deepEqual(getEditableChapterContextValue(frontmatter, field("pov")), {
@@ -61,7 +61,7 @@ test("resolves existing aliases without replacing their spelling", () => {
 
   deepEqual(getEditableChapterContextValue(frontmatter, field("editorial_pass")), {
     property: "Current Pass",
-    value: "continuity"
+    value: "supporting"
   });
 });
 
@@ -198,24 +198,22 @@ test("clearing chapter status removes its property and duplicate aliases", () =>
 test("defines editorial passes in the canonical workflow order", () => {
   deepEqual([...EDITORIAL_PASS_OPTIONS], [
     "draft",
-    "structure",
     "character",
-    "dialogue",
-    "continuity",
-    "style",
+    "senses",
+    "supporting",
+    "review",
     "proof"
   ]);
 });
 
 test("builds title-cased editorial pass choices with lowercase values", () => {
-  deepEqual(getChapterContextSelectOptions(field("editorial_pass"), "continuity"), [
+  deepEqual(getChapterContextSelectOptions(field("editorial_pass"), "supporting"), [
     { value: "", label: "—" },
     { value: "draft", label: "Draft" },
-    { value: "structure", label: "Structure" },
-    { value: "character", label: "Character" },
-    { value: "dialogue", label: "Dialogue" },
-    { value: "continuity", label: "Continuity" },
-    { value: "style", label: "Style" },
+    { value: "character", label: "Characters" },
+    { value: "senses", label: "Senses" },
+    { value: "supporting", label: "Supporting" },
+    { value: "review", label: "Review" },
     { value: "proof", label: "Proof" }
   ]);
 });
@@ -225,11 +223,10 @@ test("preserves an unknown editorial pass until deliberately replaced", () => {
     { value: "", label: "—" },
     { value: "line edit", label: "line edit (current)", preserved: true },
     { value: "draft", label: "Draft" },
-    { value: "structure", label: "Structure" },
-    { value: "character", label: "Character" },
-    { value: "dialogue", label: "Dialogue" },
-    { value: "continuity", label: "Continuity" },
-    { value: "style", label: "Style" },
+    { value: "character", label: "Characters" },
+    { value: "senses", label: "Senses" },
+    { value: "supporting", label: "Supporting" },
+    { value: "review", label: "Review" },
     { value: "proof", label: "Proof" }
   ]);
 });
@@ -248,13 +245,13 @@ test("writes editorial passes through an existing alias without touching checkli
     updateEditableChapterContextFrontmatter(
       frontmatter,
       field("editorial_pass"),
-      "continuity"
+      "supporting"
     ),
     "Current Pass"
   );
   deepEqual(frontmatter, {
     title: "A Chapter",
-    "Current Pass": "continuity",
+    "Current Pass": "supporting",
     completed_editorial_passes: completedPasses
   });
 });
@@ -262,8 +259,8 @@ test("writes editorial passes through an existing alias without touching checkli
 test("clearing editorial pass removes aliases and leaves unrelated data intact", () => {
   const frontmatter: Record<string, unknown> = {
     title: "A Chapter",
-    editorial_pass: "continuity",
-    "Current Pass": "dialogue",
+    editorial_pass: "supporting",
+    "Current Pass": "senses",
     chapter_status: "revision"
   };
 

@@ -2,11 +2,10 @@ import type { PageEditorialNotes } from "./EditorialNote";
 
 export const EDITORIAL_PASS_OPTIONS = [
   "draft",
-  "structure",
   "character",
-  "dialogue",
-  "continuity",
-  "style",
+  "senses",
+  "supporting",
+  "review",
   "proof"
 ] as const;
 
@@ -15,12 +14,20 @@ export type EditorialPassAction = "completed" | "reopened";
 
 export const EDITORIAL_PASS_LABELS: Readonly<Record<EditorialPassKey, string>> = {
   draft: "Draft",
-  structure: "Structure",
-  character: "Character",
-  dialogue: "Dialogue",
-  continuity: "Continuity",
-  style: "Style",
+  character: "Characters",
+  senses: "Senses",
+  supporting: "Supporting",
+  review: "Review",
   proof: "Proof"
+};
+
+export const EDITORIAL_PASS_GUIDANCE: Readonly<Record<EditorialPassKey, string>> = {
+  draft: "Straw Man",
+  character: "POV Profile & Relationships",
+  senses: "Senses and physicality",
+  supporting: "Supporting links and notes and images",
+  review: "PWA or external review",
+  proof: "Final checks"
 };
 
 export interface EditorialPassEvent {
@@ -85,17 +92,25 @@ export function isEditorialPassKey(value: unknown): value is EditorialPassKey {
 export function parseEditorialPassKey(value: unknown): EditorialPassKey | null {
   if (typeof value !== "string") return null;
   const normalized = value.trim().toLowerCase();
-  return isEditorialPassKey(normalized) ? normalized : null;
+  switch (normalized) {
+    case "structure": return "draft";
+    case "characters":
+    case "dialogue":
+    case "continuity":
+    case "style": return "character";
+    default: return isEditorialPassKey(normalized) ? normalized : null;
+  }
 }
 
 export function parseEditorialPassEvent(value: unknown): EditorialPassEvent | null {
   if (!isRecord(value)) return null;
   if (typeof value.id !== "string" || value.id.length === 0) return null;
-  if (!isEditorialPassKey(value.pass)) return null;
+  const pass = parseEditorialPassKey(value.pass);
+  if (!pass) return null;
   if (value.action !== "completed" && value.action !== "reopened") return null;
   if (typeof value.at !== "string" || value.at.length === 0) return null;
 
-  return value as EditorialPassEvent;
+  return { ...value, pass } as EditorialPassEvent;
 }
 
 export function ensureEditorialPassHistory(page: PageEditorialNotes): boolean {
@@ -121,6 +136,9 @@ function buildHistoricalPassStates(
     states.set(pass, { completed: false, history: [] });
   }
 
+  // A legacy reopening affects only its original pass. A new reopening
+  // clears all earlier completions represented by the same checklist row.
+  const completions = new Map<EditorialPassKey, Map<string, string>>();
   const seenEventIds = new Set<string>();
 
   for (const rawEvent of getEditorialPassHistory(page)) {
@@ -132,13 +150,17 @@ function buildHistoricalPassStates(
     state.history.push(event);
     state.lastChangedAt = event.at;
 
+    const original = String((rawEvent as Record<string, unknown>).pass).trim().toLowerCase();
+    const reached = completions.get(event.pass) ?? new Map<string, string>();
+    completions.set(event.pass, reached);
+    reached.delete(original);
     if (event.action === "completed") {
-      state.completed = true;
-      state.completedAt = event.at;
-    } else {
-      state.completed = false;
-      delete state.completedAt;
+      reached.set(original, event.at);
+    } else if (event.reopensGroup === true) {
+      reached.clear();
     }
+    state.completed = reached.size > 0;
+    state.completedAt = Array.from(reached.values()).pop();
   }
 
   return states;
@@ -150,7 +172,7 @@ export function hasManagedEditorialPassFrontier(page: PageEditorialNotes): boole
   }
 
   return page.editorialPassFrontier === null
-    || isEditorialPassKey(page.editorialPassFrontier);
+    || parseEditorialPassKey(page.editorialPassFrontier) !== null;
 }
 
 export function deriveEditorialPassFrontier(
@@ -170,9 +192,7 @@ export function getEditorialPassFrontier(
   page: PageEditorialNotes
 ): EditorialPassKey | null {
   if (hasManagedEditorialPassFrontier(page)) {
-    return page.editorialPassFrontier === null
-      ? null
-      : page.editorialPassFrontier as EditorialPassKey;
+    return parseEditorialPassKey(page.editorialPassFrontier);
   }
 
   return deriveEditorialPassFrontier(page);
@@ -251,6 +271,7 @@ function appendEditorialPassEvent(
     id: eventId,
     pass,
     action,
+    ...(action === "reopened" ? { reopensGroup: true } : {}),
     at
   } satisfies EditorialPassEvent);
 }

@@ -29,9 +29,9 @@ test("recognises explicit book notes and hierarchy references", () => {
 
 test("stores one canonical review mode on the book editorial record", () => {
   const editorialPage = page();
-  equal(setBookReviewMode(editorialPage, "continuity"), true);
-  equal(getBookReviewMode(editorialPage), "continuity");
-  equal(setBookReviewMode(editorialPage, "continuity"), false);
+  equal(setBookReviewMode(editorialPage, "supporting"), true);
+  equal(getBookReviewMode(editorialPage), "supporting");
+  equal(setBookReviewMode(editorialPage, "supporting"), false);
   equal(setBookReviewMode(editorialPage, null), true);
   equal(getBookReviewMode(editorialPage), null);
 });
@@ -62,4 +62,10 @@ test("writes status through an existing alias and removes duplicates", () => {
     property: "Book Review Status",
     value: "in_progress"
   });
+});
+
+test("reads a legacy review mode without changing the book", () => {
+  const book = { ...page(), bookReviewMode: "style" };
+  equal(getBookReviewMode(book), "character");
+  equal(book.bookReviewMode, "style");
 });

@@ -174,7 +174,7 @@ POV values retain their Markdown form for editing, including wikilinks such as `
 
 Chapter status is selected from `idea`, `draft`, `revision` and `complete`. Existing non-standard values remain visible until the author deliberately selects a replacement, and the blank option removes the property cleanly.
 
-Editorial pass uses the canonical Draft, Structure, Character, Dialogue, Continuity, Style and Proof workflow. The displayed labels are title-cased while the frontmatter values are stored in lowercase. Existing non-standard values remain available until deliberately replaced.
+Editorial pass uses the canonical Draft, Characters, Senses, Supporting, Review and Proof workflow. The displayed labels are title-cased while the frontmatter values are stored in lowercase. Existing non-standard values remain available until deliberately replaced.
 
 ## World Context
 
@@ -186,9 +186,18 @@ Clicking an entry opens the authoritative entity note. Missing, malformed and un
 
 ## Editorial Passes
 
-Each chapter has a checklist for Draft, Structure, Character, Dialogue, Continuity, Style and Proof. Completing or reopening a pass writes a timestamped event to the portable editorial store, so earlier completion history is retained even when a pass is reopened.
+| Pass | Guidance |
+| --- | --- |
+| Draft | Straw Man |
+| Characters | POV Profile & Relationships |
+| Senses | Senses and physicality |
+| Supporting | Supporting links and notes and images |
+| Review | PWA or external review |
+| Proof | Final checks |
 
-The checklist is independent of the current `editorial_pass` Markdown property. Selecting a current focus does not complete it, and completing a checklist item does not change frontmatter or manuscript text.
+Existing Structure progress counts as Draft. Character, Dialogue, Continuity and Style count as Characters. Draft and Proof retain their positions at the start and end. MWC reads these values without rewriting saved history. Characters keeps the stored key `character`.
+
+Selecting a pass includes all earlier passes. Reopening a pass moves progress back to the preceding one and preserves the event history. The book review mode sets the focus independently of scene progress.
 
 ## Interface and sidebar layout
 

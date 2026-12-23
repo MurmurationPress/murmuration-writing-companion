@@ -5,6 +5,7 @@ import type {
   PageEditorialNotes
 } from "../src/editorial/EditorialNote";
 import {
+  EDITORIAL_PASS_GUIDANCE,
   EDITORIAL_PASS_OPTIONS,
   buildEditorialPassProjection,
   ensureEditorialPassFrontier,
@@ -41,7 +42,7 @@ test("creates the canonical ordered editorial progression", () => {
   deepEqual(checklist.map((item) => item.key), [...EDITORIAL_PASS_OPTIONS]);
   deepEqual(
     checklist.map((item) => item.label),
-    ["Draft", "Structure", "Character", "Dialogue", "Continuity", "Style", "Proof"]
+    ["Draft", "Characters", "Senses", "Supporting", "Review", "Proof"]
   );
   equal(checklist.every((item) => !item.completed), true);
 });
@@ -52,9 +53,9 @@ test("advances directly to a frontier and infers preceding passes", () => {
   equal(
     setEditorialPassFrontier(
       editorialPage,
-      "continuity",
+      "supporting",
       COMPLETE_AT,
-      "event-continuity"
+      "event-supporting"
     ),
     true
   );
@@ -64,11 +65,10 @@ test("advances directly to a frontier and infers preceding passes", () => {
     checklist.map((item) => [item.key, item.completed, item.inferred, item.frontier]),
     [
       ["draft", true, true, false],
-      ["structure", true, true, false],
       ["character", true, true, false],
-      ["dialogue", true, true, false],
-      ["continuity", true, false, true],
-      ["style", false, false, false],
+      ["senses", true, true, false],
+      ["supporting", true, false, true],
+      ["review", false, false, false],
       ["proof", false, false, false]
     ]
   );
@@ -79,30 +79,30 @@ test("moves the frontier backwards without deleting history", () => {
   const editorialPage = page();
   setEditorialPassFrontier(
     editorialPage,
-    "continuity",
+    "supporting",
     COMPLETE_AT,
-    "event-continuity"
+    "event-supporting"
   );
 
   equal(
     setEditorialPassFrontier(
       editorialPage,
-      "structure",
+      "character",
       REOPEN_AT,
       "event-reopen"
     ),
     true
   );
 
-  equal(getEditorialPassFrontier(editorialPage), "structure");
+  equal(getEditorialPassFrontier(editorialPage), "character");
   deepEqual(
     editorialPage.editorialPassHistory?.map((event) => {
       const value = event as { action?: unknown; pass?: unknown };
       return [value.action, value.pass];
     }),
     [
-      ["completed", "continuity"],
-      ["reopened", "continuity"]
+      ["completed", "supporting"],
+      ["reopened", "supporting"]
     ]
   );
 });
@@ -111,22 +111,22 @@ test("reopening a pass moves to its immediately preceding pass", () => {
   const editorialPage = page();
   setEditorialPassFrontier(
     editorialPage,
-    "continuity",
+    "supporting",
     COMPLETE_AT,
-    "event-continuity"
+    "event-supporting"
   );
 
   equal(
     setEditorialPassCompleted(
       editorialPage,
-      "continuity",
+      "supporting",
       false,
       REOPEN_AT,
       "event-reopen"
     ),
     true
   );
-  equal(getEditorialPassFrontier(editorialPage), "dialogue");
+  equal(getEditorialPassFrontier(editorialPage), "senses");
 });
 
 test("migrates legacy history to the furthest completed pass", () => {
@@ -139,10 +139,10 @@ test("migrates legacy history to the furthest completed pass", () => {
 
   deepEqual(ensureEditorialPassFrontier(editorialPage), {
     changed: true,
-    frontier: "style",
+    frontier: "character",
     source: "history"
   });
-  equal(getEditorialPassFrontier(editorialPage), "style");
+  equal(getEditorialPassFrontier(editorialPage), "character");
 });
 
 test("seeds recognised frontmatter without inventing history", () => {
@@ -150,7 +150,7 @@ test("seeds recognised frontmatter without inventing history", () => {
 
   deepEqual(ensureEditorialPassFrontier(editorialPage, "Continuity"), {
     changed: true,
-    frontier: "continuity",
+    frontier: "character",
     source: "frontmatter"
   });
   deepEqual(editorialPage.editorialPassHistory, undefined);
@@ -177,11 +177,11 @@ test("preserves malformed history while adding managed events", () => {
 
 test("reports projection mismatches without silently rewriting Markdown", () => {
   const editorialPage = page();
-  ensureEditorialPassFrontier(editorialPage, "continuity");
+  ensureEditorialPassFrontier(editorialPage, "supporting");
 
-  equal(buildEditorialPassProjection(editorialPage, "continuity").status, "match");
+  equal(buildEditorialPassProjection(editorialPage, "supporting").status, "match");
   equal(buildEditorialPassProjection(editorialPage, "").status, "missing");
-  equal(buildEditorialPassProjection(editorialPage, "style").status, "mismatch");
+  equal(buildEditorialPassProjection(editorialPage, "review").status, "mismatch");
   equal(buildEditorialPassProjection(editorialPage, "line edit").status, "unknown");
 });
 
@@ -189,9 +189,9 @@ test("round trips frontier and history through portable storage and chapter move
   const editorialPage = page();
   setEditorialPassFrontier(
     editorialPage,
-    "structure",
+    "character",
     COMPLETE_AT,
-    "event-structure"
+    "event-character"
   );
 
   const store: EditorialStore = {
@@ -202,10 +202,43 @@ test("round trips frontier and history through portable storage and chapter move
   const serialized = serializePortableEditorialStore(store);
   const parsed = parsePortableEditorialStore(serialized, COMPLETE_AT).store;
 
-  equal(parsed.pages[CHAPTER_PATH].editorialPassFrontier, "structure");
-  equal(getEditorialPassFrontier(parsed.pages[CHAPTER_PATH]), "structure");
+  equal(parsed.pages[CHAPTER_PATH].editorialPassFrontier, "character");
+  equal(getEditorialPassFrontier(parsed.pages[CHAPTER_PATH]), "character");
 
   const movedPath = "PRIME Trilogy/PLURALITY/PART ONE/Renamed Distance.md";
   equal(moveEditorialPage(parsed, CHAPTER_PATH, movedPath), true);
-  equal(getEditorialPassFrontier(parsed.pages[movedPath]), "structure");
+  equal(getEditorialPassFrontier(parsed.pages[movedPath]), "character");
+});
+
+test("shows the six writing prompts in order", () => {
+  deepEqual(EDITORIAL_PASS_OPTIONS.map(key => EDITORIAL_PASS_GUIDANCE[key]), [
+    "Straw Man", "POV Profile & Relationships", "Senses and physicality",
+    "Supporting links and notes and images", "PWA or external review", "Final checks"
+  ]);
+});
+
+test("reads old frontiers and equivalent Markdown without rewriting either", () => {
+  for (const [old, current] of Object.entries({
+    draft: "draft", structure: "draft", character: "character", dialogue: "character",
+    continuity: "character", style: "character", proof: "proof"
+  })) {
+    const scene = { ...page(), editorialPassFrontier: old };
+    equal(getEditorialPassFrontier(scene), current);
+    equal(buildEditorialPassProjection(scene, current).status, "match");
+    equal(scene.editorialPassFrontier, old);
+  }
+});
+
+test("distinguishes a legacy reopening from reopening the whole Characters pass", () => {
+  const scene = page();
+  const history = [
+    { id: "s", pass: "style", action: "completed", at: COMPLETE_AT },
+    { id: "c", pass: "character", action: "reopened", at: REOPEN_AT }
+  ];
+  scene.editorialPassHistory = [...history];
+  equal(getEditorialPassFrontier(scene), "character");
+  setEditorialPassCompleted(scene, "character", false, REOPEN_AT, "new");
+  deepEqual(scene.editorialPassHistory.slice(0, 2), history);
+  equal(getEditorialPassFrontier(scene), "draft");
+  equal(getEditorialPassChecklist(scene)[1].historicallyCompleted, false);
 });

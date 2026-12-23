@@ -25,13 +25,16 @@ The hierarchy remains ordinary Markdown metadata. MWC does not copy it into edit
 
 The current review mode uses the fixed ordered vocabulary:
 
-- Draft
-- Structure
-- Character
-- Dialogue
-- Continuity
-- Style
-- Proof
+| Pass | Guidance |
+| --- | --- |
+| Draft | Straw Man |
+| Characters | POV Profile & Relationships |
+| Senses | Senses and physicality |
+| Supporting | Supporting links and notes and images |
+| Review | PWA or external review |
+| Proof | Final checks |
+
+Existing Structure progress counts as Draft. Character, Dialogue, Supporting and Style count as Characters. Draft and Proof retain their positions at the start and end. MWC reads these values without rewriting saved history. Characters keeps the stored key `character`.
 
 It is stored once in portable editorial workflow state for the owning book. It is not copied into each scene and it is not Story World canon.
 
@@ -55,7 +58,7 @@ Review status is not inferred automatically from scene completion.
 
 ## Scene editorial progress
 
-Each scene has one ordered editorial progress frontier. Selecting Continuity means Draft through Continuity are presented as reached. Earlier passes are inferred rather than recorded as separate completion events.
+Each scene has one ordered editorial progress frontier. Selecting Supporting means Draft through Supporting are presented as reached. Earlier passes are inferred rather than recorded as separate completion events.
 
 The portable editorial store retains explicit timestamped completion and reopening history. Moving the frontier backwards changes the current presentation without deleting earlier history.
 
@@ -64,7 +67,7 @@ The portable editorial store retains explicit timestamped completion and reopeni
 The current scene frontier is projected into the existing chapter property:
 
 ```yaml
-editorial_pass: continuity
+editorial_pass: supporting
 ```
 
 The editorial store remains authoritative for the rich history. Markdown contains the compact reporting projection used by Obsidian Bases, Dataview and publishing tools.

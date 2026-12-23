@@ -10,7 +10,7 @@ import {
 import type MurmurationWritingCompanionPlugin from "../main";
 import {
   EDITORIAL_PASS_LABELS,
-  isEditorialPassKey
+  parseEditorialPassKey
 } from "../editorial/EditorialPass";
 import { parseWikilink } from "../story-world/StoryWorldIndex";
 import type {
@@ -101,8 +101,9 @@ function metadataRows(metadata: ManuscriptSceneMetadata): Array<[string, string]
     rows.push(["Status", readableValue(metadata.chapterStatus)]);
   }
   if (metadata.editorialPass) {
-    const pass = isEditorialPassKey(metadata.editorialPass)
-      ? EDITORIAL_PASS_LABELS[metadata.editorialPass]
+    const key = parseEditorialPassKey(metadata.editorialPass);
+    const pass = key
+      ? EDITORIAL_PASS_LABELS[key]
       : readableValue(metadata.editorialPass);
     rows.push(["Pass", pass]);
   }

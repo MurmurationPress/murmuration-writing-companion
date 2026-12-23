@@ -1,4 +1,5 @@
 import { Notice } from "obsidian";
+import { EDITORIAL_PASS_GUIDANCE } from "../editorial/EditorialPass";
 import type {
   EditorialPassChecklistItem,
   EditorialPassKey
@@ -39,20 +40,25 @@ export function renderEditorialPassChecklist(
     if (item.frontier) classes.push("mwc-editorial-pass-item--frontier");
 
     const row = list.createEl("label", { cls: classes.join(" ") });
+    const guidance = EDITORIAL_PASS_GUIDANCE[item.key];
     const checkbox = row.createEl("input", {
       cls: "mwc-editorial-pass-checkbox",
       type: "checkbox",
       attr: {
         "aria-label": item.completed
-          ? `Move editorial progress before ${item.label}`
-          : `Advance editorial progress to ${item.label}`
+          ? `Move editorial progress before ${item.label}. ${guidance}`
+          : `Advance editorial progress to ${item.label}. ${guidance}`
       }
     });
     checkbox.checked = item.completed;
 
-    row.createSpan({
+    const label = row.createSpan({
       cls: "mwc-editorial-pass-label",
       text: item.label
+    });
+    label.createSpan({
+      cls: "mwc-editorial-pass-guidance",
+      text: guidance
     });
 
     if (item.frontier && item.completedAt) {
